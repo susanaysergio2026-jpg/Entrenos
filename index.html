@@ -79,6 +79,17 @@
     .rest td { color: var(--muted); }
     .note { color: var(--muted); font-size: 0.82rem; margin: 12px 0 0; }
     footer { text-align: center; color: var(--muted); font-size: 0.8rem; margin-top: 24px; }
+    .plan-item { display: flex; gap: 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); }
+    .plan-item:last-child { border-bottom: none; }
+    .plan-item .info { flex: 1; min-width: 0; }
+    .plan-item .when { font-weight: 700; font-size: 0.85rem; color: var(--muted); text-transform: capitalize; }
+    .plan-item .name { font-weight: 700; margin: 2px 0; }
+    .plan-item .det { color: var(--muted); font-size: 0.88rem; }
+    .plan-item.rest .name { color: var(--muted); }
+    .plan-item.past { opacity: 0.5; }
+    .btn-coros { flex: none; border: none; border-radius: 10px; padding: 10px 12px; font-size: 0.85rem; font-weight: 700; background: var(--accent); color: #111; cursor: pointer; white-space: nowrap; }
+    .btn-coros.done { background: var(--card2); color: var(--ok); border: 1px solid var(--line); cursor: default; }
+    .btn-coros.sent { background: var(--card2); color: var(--text); border: 1px solid var(--line); }
     @media (max-width: 420px) {
       .big { font-size: 3.4rem; }
       th, td { padding: 9px 5px; }
@@ -102,6 +113,14 @@
       <span class="chip"><b id="weeks">–</b> semanas</span>
       <span class="chip">Hoy: <b id="today">–</b></span>
     </div>
+  </section>
+
+  <!-- 1b. Plan de la semana -->
+  <section>
+    <h2>Plan de la semana <span class="tag" id="planSemana">–</span></h2>
+    <p class="msg" id="planComentario" style="margin:0 0 4px"></p>
+    <div id="plan"><p class="msg">Cargando el plan…</p></div>
+    <p class="note">Pulsa <b>Meter en COROS</b> en los entrenos que quieras en el reloj: se abre Claude con el mensaje ya escrito (también queda copiado), lo envías y se mete en tu calendario de COROS. Si no lo pulsas, no se mete. El plan se renueva cada domingo por la tarde.</p>
   </section>
 
   <!-- 2. Calculadora W/kg -->
@@ -183,6 +202,52 @@
   }
   updateCountdown();
   setInterval(updateCountdown, 60000);
+
+  // ---- 1b. Plan de la semana ----
+  const ICON = { bici: '🚴', correr: '🏃', pesas: '🏋️', descanso: '😴' };
+  const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  function textoCoros(e) {
+    const d = new Date(e.fecha + 'T12:00:00');
+    const fecha = d.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    const dep = e.deporte === 'correr' ? 'carrera a pie' : 'ciclismo';
+    return `Mete en mi calendario de COROS este entreno de ${dep} para el ${fecha} (${e.fecha}): "${e.nombre}". ` +
+      `Estructura: ${e.detalle}. ` + (e.deporte === 'bici' ? 'Mi FTP es 283 W; usa zonas de potencia. ' : 'Usa zonas de pulso. ') +
+      'Si ese día ya hay un entreno igual, no lo dupliques.';
+  }
+  async function cargarPlan() {
+    const box = document.getElementById('plan');
+    try {
+      const res = await fetch('plan.json?t=' + Date.now(), { cache: 'no-store' });
+      const plan = await res.json();
+      document.getElementById('planSemana').textContent = plan.semana || '';
+      document.getElementById('planComentario').textContent = plan.comentario || '';
+      const hoy = new Date(); hoy.setHours(0,0,0,0);
+      box.innerHTML = plan.entrenos.map((e, i) => {
+        const d = new Date(e.fecha + 'T00:00:00');
+        const cuando = d.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'short' });
+        const pasado = d < hoy;
+        const sePuede = e.deporte === 'bici' || e.deporte === 'correr';
+        const clave = 'coros-' + e.fecha + '-' + e.nombre;
+        let btn = '';
+        if (e.enCoros) btn = '<button class="btn-coros done" disabled>✓ En COROS</button>';
+        else if (sePuede && !pasado) btn = `<button class="btn-coros${localStorage.getItem(clave) ? ' sent' : ''}" data-i="${i}">${localStorage.getItem(clave) ? 'Pedido ↻' : 'Meter en COROS'}</button>`;
+        return `<div class="plan-item${e.deporte === 'descanso' ? ' rest' : ''}${pasado ? ' past' : ''}">
+          <div class="info"><div class="when">${ICON[e.deporte] || '•'} ${esc(cuando)}</div>
+          <div class="name">${esc(e.nombre)}</div><div class="det">${esc(e.detalle)}</div></div>${btn}</div>`;
+      }).join('');
+      box.querySelectorAll('button[data-i]').forEach(b => b.addEventListener('click', () => {
+        const e = plan.entrenos[+b.dataset.i];
+        const txt = textoCoros(e);
+        if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
+        localStorage.setItem('coros-' + e.fecha + '-' + e.nombre, '1');
+        b.classList.add('sent'); b.textContent = 'Pedido ↻';
+        window.open('https://claude.ai/new?q=' + encodeURIComponent(txt), '_blank');
+      }));
+    } catch (err) {
+      box.innerHTML = '<p class="msg">No se ha podido cargar el plan. Revisa la conexión.</p>';
+    }
+  }
+  cargarPlan();
 
   // ---- 3. Zonas ----
   const ZONAS = [

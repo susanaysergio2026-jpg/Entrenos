@@ -1,6 +1,6 @@
 // Guarda la web en el móvil para que funcione sin conexión.
-const CACHE = 'cantabrona-v1';
-const FILES = ['./', './index.html', './manifest.json', './icons/icon-192.png', './icons/icon-512.png'];
+const CACHE = 'cantabrona-v2';
+const FILES = ['./', './index.html', './manifest.json', './plan.json', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)));

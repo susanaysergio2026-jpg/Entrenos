@@ -1,0 +1,27 @@
+{
+  "semana": "14–20 dic 2026",
+  "actualizado": "2026-12-17",
+  "comentario": "Estás recuperado (95 %) y con la carga en buen punto. Rodaje suave el viernes para llegar fresco a las series del sábado; el domingo descansas.",
+  "entrenos": [
+    {
+      "fecha": "2026-12-18",
+      "deporte": "correr",
+      "nombre": "Rodaje suave 45 min",
+      "detalle": "10 min muy suave (Z1 de pulso) · 30 min cómodo en Z2, puedes hablar · 5 min soltando",
+      "enCoros": true
+    },
+    {
+      "fecha": "2026-12-19",
+      "deporte": "bici",
+      "nombre": "Series estática 4 x 6 min",
+      "detalle": "Calentar bien · 4 series de 6 min fuertes con recuperación suave entre medias · enfriar",
+      "enCoros": true
+    },
+    {
+      "fecha": "2026-12-20",
+      "deporte": "descanso",
+      "nombre": "Descanso",
+      "detalle": "Recuperación total o paseo muy suave"
+    }
+  ]
+}
