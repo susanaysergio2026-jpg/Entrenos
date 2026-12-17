@@ -155,23 +155,19 @@
 
   <!-- 4. Semana tipo -->
   <section>
-    <h2>Semana tipo</h2>
+    <h2>Tu reparto semanal</h2>
     <table>
       <thead><tr><th>Día</th><th>Sesión</th><th>Detalle</th></tr></thead>
       <tbody>
-        <tr class="rest"><td class="day">Lun</td><td>Descanso</td><td>Recuperación total</td></tr>
-        <tr><td class="day">Mar</td><td><span class="dot" style="background:#f2c94c"></span>Series umbral</td>
-          <td>Calentar 15–20 min · <b>4–5 × 4 min</b> a <b id="sUmbral">–</b> · 4 min suave entre series · enfriar 10 min</td></tr>
-        <tr class="rest"><td class="day">Mié</td><td>Descanso</td><td>O rodillo muy suave en Z1</td></tr>
-        <tr><td class="day">Jue</td><td><span class="dot" style="background:#4cd08a"></span>Z2 moderada</td>
-          <td>1 h 15 – 1 h 45 en <b id="sZ2a">–</b>, parte alta de Z2</td></tr>
-        <tr class="rest"><td class="day">Vie</td><td>Descanso</td><td>Piernas arriba, comer bien</td></tr>
-        <tr><td class="day">Sáb</td><td><span class="dot" style="background:#4cd08a"></span>Salida larga Z2</td>
-          <td>3–5 h en <b id="sZ2b">–</b> · practicar comida (60–90 g HC/h) y bebida · meter puertos</td></tr>
-        <tr class="rest"><td class="day">Dom</td><td>Libre</td><td>Descanso o paseo suave en Z1</td></tr>
+        <tr><td class="day">Lun</td><td><span class="dot" style="background:#56b4f5"></span>Correr o pesas</td><td>Complemento; sin llegar cansado a la bici</td></tr>
+        <tr><td class="day">Mar</td><td><span class="dot" style="background:#56b4f5"></span>Correr o pesas</td><td>Complemento; suave si mañana hay calidad en bici</td></tr>
+        <tr><td class="day">Mié</td><td><span class="dot" style="background:#f2c94c"></span>Bici</td><td>Sesión de calidad: series de umbral o tempo (p. ej. a <b id="sUmbral">–</b>)</td></tr>
+        <tr class="rest"><td class="day">Jue</td><td>Descanso</td><td>Recuperación</td></tr>
+        <tr><td class="day">Vie</td><td><span class="dot" style="background:#56b4f5"></span>Correr o pesas</td><td>Suave, para llegar fresco al finde</td></tr>
+        <tr><td class="day">Sáb / Dom</td><td><span class="dot" style="background:#4cd08a"></span>Bici (un día)</td><td>Salida larga en <b id="sZ2b">–</b> con puertos · practicar comida y bebida. El otro día, descanso</td></tr>
       </tbody>
     </table>
-    <p class="note">Ve alargando la salida del sábado según se acerque mayo, hasta 5–6 h con desnivel acumulado.</p>
+    <p class="note">El plan concreto de cada semana lo tienes arriba, en "Plan de la semana". La salida larga del finde irá creciendo hasta 5–6 h con desnivel según se acerque mayo.</p>
   </section>
 
   <footer>¡A por la Cantabrona! 💪</footer>
@@ -274,7 +270,6 @@
     }).join('');
     // Objetivos de la semana tipo
     document.getElementById('sUmbral').textContent = `${r(ftp*0.95)}–${r(ftp*1.02)} W`;
-    document.getElementById('sZ2a').textContent = `${r(ftp*0.68)}–${r(ftp*0.75)} W`;
     document.getElementById('sZ2b').textContent = `${r(ftp*0.60)}–${r(ftp*0.72)} W`;
   }
 
