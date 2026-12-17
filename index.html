@@ -9,6 +9,7 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <title>La Cantabrona 2027 · Preparación</title>
   <style>
     :root {
@@ -90,6 +91,13 @@
     .btn-coros { flex: none; border: none; border-radius: 10px; padding: 10px 12px; font-size: 0.85rem; font-weight: 700; background: var(--accent); color: #111; cursor: pointer; white-space: nowrap; }
     .btn-coros.done { background: var(--card2); color: var(--ok); border: 1px solid var(--line); cursor: default; }
     .btn-coros.sent { background: var(--card2); color: var(--text); border: 1px solid var(--line); }
+    #mapa { height: 280px; border-radius: 10px; margin-top: 12px; background: var(--card2); }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+    .stat { background: var(--card2); border: 1px solid var(--line); border-radius: 10px; padding: 8px; text-align: center; }
+    .stat b { display: block; font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+    .stat span { font-size: 0.75rem; color: var(--muted); }
+    #perfil { width: 100%; height: 60px; margin-top: 10px; display: block; }
+    .plan-item .nota { font-size: 0.78rem; color: var(--muted); max-width: 90px; text-align: right; }
     @media (max-width: 420px) {
       .big { font-size: 3.4rem; }
       th, td { padding: 9px 5px; }
@@ -120,7 +128,17 @@
     <h2>Plan de la semana <span class="tag" id="planSemana">–</span></h2>
     <p class="msg" id="planComentario" style="margin:0 0 4px"></p>
     <div id="plan"><p class="msg">Cargando el plan…</p></div>
-    <p class="note">Pulsa <b>Meter en COROS</b> en los entrenos que quieras en el reloj: se abre Claude con el mensaje ya escrito (también queda copiado), lo envías y se mete en tu calendario de COROS. Si no lo pulsas, no se mete. El plan se renueva cada domingo por la tarde.</p>
+    <p class="note">Pulsa <b>Meter en COROS</b> en los entrenos que quieras en el reloj: te pregunta si de verdad lo quieres y, si dices que sí, se abre Claude con el mensaje ya escrito (también queda copiado), lo envías y se mete en tu calendario de COROS. Si no lo pulsas, no se mete. El plan se renueva cada domingo por la tarde.</p>
+  </section>
+
+  <!-- 1c. Último entreno -->
+  <section id="ultimoBox" hidden>
+    <h2>Último entreno <span class="tag" id="ultFecha">–</span></h2>
+    <div class="name" id="ultNombre" style="font-weight:700"></div>
+    <div class="stats" id="ultStats"></div>
+    <div id="mapa"></div>
+    <svg id="perfil" preserveAspectRatio="none"></svg>
+    <p class="note">Se actualiza cada noche desde COROS. Por privacidad, en el mapa no salen el primer ni el último kilómetro.</p>
   </section>
 
   <!-- 2. Calculadora W/kg -->
@@ -156,6 +174,7 @@
   <footer>¡A por la Cantabrona! 💪</footer>
 </main>
 
+<script src="vendor/leaflet/leaflet.js"></script>
 <script>
   // ---- 1. Cuenta atrás ----
   const RACE = new Date(2027, 4, 8); // 8 de mayo de 2027 (los meses empiezan en 0)
@@ -209,6 +228,7 @@
         const clave = 'coros-' + e.fecha + '-' + e.nombre;
         let btn = '';
         if (e.enCoros) btn = '<button class="btn-coros done" disabled>✓ En COROS</button>';
+        else if (e.deporte === 'pesas' && !pasado) btn = '<span class="nota">Fuerza: COROS no deja meterla desde aquí</span>';
         else if (sePuede && !pasado) btn = `<button class="btn-coros${localStorage.getItem(clave) ? ' sent' : ''}" data-i="${i}">${localStorage.getItem(clave) ? 'Pedido ↻' : 'Meter en COROS'}</button>`;
         return `<div class="plan-item${e.deporte === 'descanso' ? ' rest' : ''}${pasado ? ' past' : ''}">
           <div class="info"><div class="when">${ICON[e.deporte] || '•'} ${esc(cuando)}</div>
@@ -216,6 +236,7 @@
       }).join('');
       box.querySelectorAll('button[data-i]').forEach(b => b.addEventListener('click', () => {
         const e = plan.entrenos[+b.dataset.i];
+        if (!confirm(`¿Quieres meter "${e.nombre}" en COROS?`)) return;
         const txt = textoCoros(e);
         if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
         localStorage.setItem('coros-' + e.fecha + '-' + e.nombre, '1');
@@ -227,6 +248,48 @@
     }
   }
   cargarPlan();
+
+  // ---- 1c. Último entreno ----
+  async function cargarUltimo() {
+    try {
+      const res = await fetch('ultimo.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) return;
+      const u = await res.json();
+      const box = document.getElementById('ultimoBox'); box.hidden = false;
+      const d = new Date(u.fecha + 'T00:00:00');
+      document.getElementById('ultFecha').textContent = d.toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' }) + ' · ' + u.hora;
+      document.getElementById('ultNombre').textContent = (u.deporte === 'cycling' ? '🚴 ' : u.deporte === 'running' ? '🏃 ' : '') + (u.nombre || '');
+      const h = Math.floor(u.duracion_s / 3600), m = Math.round(u.duracion_s % 3600 / 60);
+      const dur = h ? `${h} h ${String(m).padStart(2, '0')}` : `${m} min`;
+      const num = x => String(x).replace('.', ',');
+      const st = [
+        [dur, 'Tiempo'], [u.distancia_km != null ? num(u.distancia_km) + ' km' : null, 'Distancia'],
+        [u.desnivel_m != null ? u.desnivel_m + ' m' : null, 'Desnivel'],
+        [u.potencia_media != null ? u.potencia_media + ' W' : null, 'Potencia media'],
+        [u.potencia_normalizada != null ? u.potencia_normalizada + ' W' : null, 'Potencia norm.'],
+        [u.fc_media != null ? u.fc_media + ' ppm' : null, 'Pulso medio'],
+        [u.vel_media_kmh ? num(u.vel_media_kmh) + ' km/h' : null, 'Vel. media'],
+        [u.cadencia_media != null ? u.cadencia_media + ' rpm' : null, 'Cadencia'],
+        [u.calorias != null ? u.calorias + ' kcal' : null, 'Calorías'],
+      ].filter(x => x[0]);
+      document.getElementById('ultStats').innerHTML = st.map(([v, l]) => `<div class="stat"><b>${esc(v)}</b><span>${l}</span></div>`).join('');
+      if (u.track && u.track.length > 1 && window.L) {
+        const map = L.map('mapa', { zoomControl: false, attributionControl: true });
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© OpenStreetMap' }).addTo(map);
+        const line = L.polyline(u.track, { color: '#ff8a3d', weight: 4 }).addTo(map);
+        map.fitBounds(line.getBounds(), { padding: [16, 16] });
+      } else document.getElementById('mapa').style.display = 'none';
+      const p = u.perfil || [], svg = document.getElementById('perfil');
+      if (p.length > 1) {
+        const mn = Math.min(...p), mx = Math.max(...p), W = 300, H = 60, rg = Math.max(1, mx - mn);
+        const pts = p.map((a, i) => `${(i / (p.length - 1) * W).toFixed(1)},${(H - 4 - (a - mn) / rg * (H - 8)).toFixed(1)}`).join(' ');
+        svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+        svg.innerHTML = `<polygon points="0,${H} ${pts} ${W},${H}" fill="#ff8a3d33"/><polyline points="${pts}" fill="none" stroke="#ff8a3d" stroke-width="1.5"/>` +
+          `<text x="4" y="12" fill="#9aa3b2" font-size="10">${mx} m</text><text x="4" y="${H - 4}" fill="#9aa3b2" font-size="10">${mn} m</text>`;
+      } else svg.style.display = 'none';
+    } catch (err) { /* sin último entreno */ }
+  }
+  cargarUltimo();
 
   // ---- 3. Zonas ----
   const ZONAS = [
