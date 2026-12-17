@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#0f1115"/>
+  <path d="M40 400 L170 230 L235 300 L330 140 L472 400 Z" fill="#ff8a3d"/>
+  <path d="M330 140 L370 205 L345 195 L320 215 L300 190 Z" fill="#ffd2b3"/>
+  <text x="256" y="470" font-family="Arial, sans-serif" font-size="64" font-weight="800" fill="#e8eaf0" text-anchor="middle">CANTABRONA</text>
+</svg>
