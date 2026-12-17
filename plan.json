@@ -1,13 +1,13 @@
 {
   "semana": "14–20 dic 2026",
   "actualizado": "2026-12-17",
-  "comentario": "Estás recuperado (95 %) y con la carga en buen punto. Rodaje suave el viernes para llegar fresco a las series del sábado; el domingo descansas.",
+  "comentario": "Fase de base, semana 13 de 15: el fondo ya está hecho (3 meses constantes y salidas de 100 km). Hasta el 3 de enero, Z2, fuerza y llegar descansado; el 4 de enero empieza la construcción.",
   "entrenos": [
     {
       "fecha": "2026-12-18",
       "deporte": "correr",
       "nombre": "Rodaje suave 45 min",
-      "detalle": "10 min muy suave (Z1 de pulso) · 30 min cómodo en Z2, puedes hablar · 5 min soltando",
+      "detalle": "10 min muy suave (115–135 ppm) · 30 min cómodo con el pulso por debajo de 145 · 5 min soltando. Si el pulso sube, baja el ritmo o camina un poco.",
       "enCoros": true
     },
     {
