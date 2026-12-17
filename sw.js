@@ -1,5 +1,5 @@
 // Guarda la web en el móvil para que funcione sin conexión.
-const CACHE = 'cantabrona-v6';
+const CACHE = 'cantabrona-v7';
 const FILES = ['./', './index.html', './manifest.json', './plan.json', './ultimo.json', './vendor/leaflet/leaflet.js', './vendor/leaflet/leaflet.css', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', e => {
