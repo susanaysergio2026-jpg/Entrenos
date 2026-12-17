@@ -153,23 +153,6 @@
     <p class="note">Modelo de 7 zonas de Coggan. Calculadas con FTP 283 W; si cambias el FTP en la calculadora, se recalculan.</p>
   </section>
 
-  <!-- 4. Semana tipo -->
-  <section>
-    <h2>Tu reparto semanal</h2>
-    <table>
-      <thead><tr><th>Día</th><th>Sesión</th><th>Detalle</th></tr></thead>
-      <tbody>
-        <tr><td class="day">Lun</td><td><span class="dot" style="background:#56b4f5"></span>Correr o pesas</td><td>Complemento; sin llegar cansado a la bici</td></tr>
-        <tr><td class="day">Mar</td><td><span class="dot" style="background:#56b4f5"></span>Correr o pesas</td><td>Complemento; suave si mañana hay calidad en bici</td></tr>
-        <tr><td class="day">Mié</td><td><span class="dot" style="background:#f2c94c"></span>Bici</td><td>Sesión de calidad: series de umbral o tempo (p. ej. a <b id="sUmbral">–</b>)</td></tr>
-        <tr class="rest"><td class="day">Jue</td><td>Descanso</td><td>Recuperación</td></tr>
-        <tr><td class="day">Vie</td><td><span class="dot" style="background:#56b4f5"></span>Correr o pesas</td><td>Suave, para llegar fresco al finde</td></tr>
-        <tr><td class="day">Sáb / Dom</td><td><span class="dot" style="background:#4cd08a"></span>Bici (un día)</td><td>Salida larga en <b id="sZ2b">–</b> con puertos · practicar comida y bebida. El otro día, descanso</td></tr>
-      </tbody>
-    </table>
-    <p class="note">El plan concreto de cada semana lo tienes arriba, en "Plan de la semana". La salida larga del finde irá creciendo hasta 5–6 h con desnivel según se acerque mayo.</p>
-  </section>
-
   <footer>¡A por la Cantabrona! 💪</footer>
 </main>
 
@@ -268,9 +251,6 @@
               : `${r(ftp*z.min)}–${r(ftp*z.max)} W`;
       return `<tr><td><span class="dot" style="background:${z.c}"></span>${z.n}</td><td class="num">${pct}</td><td class="num"><b>${w}</b></td></tr>`;
     }).join('');
-    // Objetivos de la semana tipo
-    document.getElementById('sUmbral').textContent = `${r(ftp*0.95)}–${r(ftp*1.02)} W`;
-    document.getElementById('sZ2b').textContent = `${r(ftp*0.60)}–${r(ftp*0.72)} W`;
   }
 
   // ---- 2. Calculadora W/kg ----
