@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f1115">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>La Cantabrona 2027 · Preparación</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --card: #181b22;
+      --card2: #1f232c;
+      --line: #2a2f3a;
+      --text: #e8eaf0;
+      --muted: #9aa3b2;
+      --accent: #ff8a3d;
+      --ok: #4cd08a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      -webkit-text-size-adjust: 100%;
+    }
+    main { max-width: 720px; margin: 0 auto; padding: 16px 16px 48px; }
+    header { padding: 20px 0 8px; }
+    h1 { margin: 0; font-size: 1.6rem; letter-spacing: -0.01em; }
+    .sub { color: var(--muted); margin: 4px 0 0; font-size: 0.95rem; }
+    section {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 18px 16px;
+      margin-top: 16px;
+    }
+    h2 { margin: 0 0 12px; font-size: 1.1rem; }
+    .countdown { text-align: center; }
+    .big { font-size: 4rem; font-weight: 800; color: var(--accent); line-height: 1; font-variant-numeric: tabular-nums; }
+    .big-label { color: var(--muted); margin-top: 6px; }
+    .chips { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+    .chip { background: var(--card2); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; font-size: 0.85rem; color: var(--muted); }
+    .chip b { color: var(--text); }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; }
+    input {
+      width: 100%;
+      font-size: 1.2rem;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--card2);
+      color: var(--text);
+    }
+    input:focus { outline: 2px solid var(--accent); border-color: transparent; }
+    .result { margin-top: 16px; text-align: center; }
+    .wkg { font-size: 2.6rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .wkg small { font-size: 1rem; color: var(--muted); font-weight: 600; }
+    .bar { height: 10px; background: var(--card2); border-radius: 999px; overflow: hidden; margin: 12px 0 6px; border: 1px solid var(--line); }
+    .bar > div { height: 100%; background: var(--accent); width: 0; transition: width .3s; }
+    .msg { color: var(--muted); font-size: 0.95rem; }
+    .msg b { color: var(--text); }
+    .ok { color: var(--ok) !important; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: .04em; }
+    tr:last-child td { border-bottom: none; }
+    td.num { white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+    .tag { display: inline-block; font-size: 0.75rem; padding: 2px 8px; border-radius: 6px; background: var(--card2); border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+    .day { font-weight: 700; white-space: nowrap; }
+    .rest td { color: var(--muted); }
+    .note { color: var(--muted); font-size: 0.82rem; margin: 12px 0 0; }
+    footer { text-align: center; color: var(--muted); font-size: 0.8rem; margin-top: 24px; }
+    @media (max-width: 420px) {
+      .big { font-size: 3.4rem; }
+      th, td { padding: 9px 5px; }
+      table { font-size: 0.86rem; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>🚴 La Cantabrona 2027</h1>
+    <p class="sub">8 de mayo de 2027 · 170 km · 3.080 m de desnivel</p>
+  </header>
+
+  <!-- 1. Cuenta atrás -->
+  <section class="countdown">
+    <h2>Cuenta atrás</h2>
+    <div class="big" id="days">–</div>
+    <div class="big-label" id="daysLabel">días para la salida</div>
+    <div class="chips">
+      <span class="chip"><b id="weeks">–</b> semanas</span>
+      <span class="chip">Hoy: <b id="today">–</b></span>
+    </div>
+  </section>
+
+  <!-- 2. Calculadora W/kg -->
+  <section>
+    <h2>Calculadora de vatios por kilo</h2>
+    <div class="grid2">
+      <div>
+        <label for="ftp">FTP (W)</label>
+        <input id="ftp" type="number" inputmode="numeric" min="50" max="600" value="283">
+      </div>
+      <div>
+        <label for="peso">Peso (kg)</label>
+        <input id="peso" type="number" inputmode="decimal" min="35" max="150" step="0.1" placeholder="p. ej. 80">
+      </div>
+    </div>
+    <div class="result">
+      <div class="wkg"><span id="wkg">–</span> <small>W/kg</small></div>
+      <div class="bar"><div id="barFill"></div></div>
+      <div class="msg" id="msg">Introduce tu peso para calcular.</div>
+    </div>
+  </section>
+
+  <!-- 3. Zonas de potencia -->
+  <section>
+    <h2>Zonas de potencia <span class="tag">FTP <span id="ftpZonas">283</span> W</span></h2>
+    <table>
+      <thead><tr><th>Zona</th><th>% FTP</th><th>Vatios</th></tr></thead>
+      <tbody id="zonas"></tbody>
+    </table>
+    <p class="note">Modelo de 7 zonas de Coggan. Calculadas con FTP 283 W; si cambias el FTP en la calculadora, se recalculan.</p>
+  </section>
+
+  <!-- 4. Semana tipo -->
+  <section>
+    <h2>Semana tipo</h2>
+    <table>
+      <thead><tr><th>Día</th><th>Sesión</th><th>Detalle</th></tr></thead>
+      <tbody>
+        <tr class="rest"><td class="day">Lun</td><td>Descanso</td><td>Recuperación total</td></tr>
+        <tr><td class="day">Mar</td><td><span class="dot" style="background:#f2c94c"></span>Series umbral</td>
+          <td>Calentar 15–20 min · <b>4–5 × 4 min</b> a <b id="sUmbral">–</b> · 4 min suave entre series · enfriar 10 min</td></tr>
+        <tr class="rest"><td class="day">Mié</td><td>Descanso</td><td>O rodillo muy suave en Z1</td></tr>
+        <tr><td class="day">Jue</td><td><span class="dot" style="background:#4cd08a"></span>Z2 moderada</td>
+          <td>1 h 15 – 1 h 45 en <b id="sZ2a">–</b>, parte alta de Z2</td></tr>
+        <tr class="rest"><td class="day">Vie</td><td>Descanso</td><td>Piernas arriba, comer bien</td></tr>
+        <tr><td class="day">Sáb</td><td><span class="dot" style="background:#4cd08a"></span>Salida larga Z2</td>
+          <td>3–5 h en <b id="sZ2b">–</b> · practicar comida (60–90 g HC/h) y bebida · meter puertos</td></tr>
+        <tr class="rest"><td class="day">Dom</td><td>Libre</td><td>Descanso o paseo suave en Z1</td></tr>
+      </tbody>
+    </table>
+    <p class="note">Ve alargando la salida del sábado según se acerque mayo, hasta 5–6 h con desnivel acumulado.</p>
+  </section>
+
+  <footer>¡A por la Cantabrona! 💪</footer>
+</main>
+
+<script>
+  // ---- 1. Cuenta atrás ----
+  const RACE = new Date(2027, 4, 8); // 8 de mayo de 2027 (los meses empiezan en 0)
+  function updateCountdown() {
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const days = Math.round((RACE - today) / 86400000);
+    const el = document.getElementById('days');
+    const label = document.getElementById('daysLabel');
+    if (days > 0) {
+      el.textContent = days;
+      label.textContent = days === 1 ? 'día para la salida' : 'días para la salida';
+    } else if (days === 0) {
+      el.textContent = '¡HOY!';
+      label.textContent = 'Es el día. ¡Disfruta!';
+    } else {
+      el.textContent = '✓';
+      label.textContent = 'Cantabrona completada';
+    }
+    document.getElementById('weeks').textContent = Math.max(0, Math.floor(days / 7));
+    document.getElementById('today').textContent =
+      today.toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' });
+  }
+  updateCountdown();
+  setInterval(updateCountdown, 60000);
+
+  // ---- 3. Zonas ----
+  const ZONAS = [
+    { n: 'Z1 Recuperación',      min: 0,    max: 0.55, c: '#8a93a6' },
+    { n: 'Z2 Resistencia',       min: 0.56, max: 0.75, c: '#4cd08a' },
+    { n: 'Z3 Tempo',             min: 0.76, max: 0.90, c: '#56b4f5' },
+    { n: 'Z4 Umbral',            min: 0.91, max: 1.05, c: '#f2c94c' },
+    { n: 'Z5 VO2máx',            min: 1.06, max: 1.20, c: '#ff8a3d' },
+    { n: 'Z6 Anaeróbico',        min: 1.21, max: 1.50, c: '#ff5c5c' },
+    { n: 'Z7 Neuromuscular',     min: 1.51, max: null, c: '#c77dff' },
+  ];
+  const r = x => Math.round(x);
+
+  function renderZonas(ftp) {
+    document.getElementById('ftpZonas').textContent = ftp;
+    document.getElementById('zonas').innerHTML = ZONAS.map(z => {
+      const pct = z.max === null ? `> ${r(z.min*100) - 1}%`
+                : z.min === 0   ? `< ${r(z.max*100)}%`
+                : `${r(z.min*100)}–${r(z.max*100)}%`;
+      const w = z.max === null ? `> ${r(ftp*1.5)} W`
+              : z.min === 0   ? `< ${r(ftp*z.max)} W`
+              : `${r(ftp*z.min)}–${r(ftp*z.max)} W`;
+      return `<tr><td><span class="dot" style="background:${z.c}"></span>${z.n}</td><td class="num">${pct}</td><td class="num"><b>${w}</b></td></tr>`;
+    }).join('');
+    // Objetivos de la semana tipo
+    document.getElementById('sUmbral').textContent = `${r(ftp*0.95)}–${r(ftp*1.02)} W`;
+    document.getElementById('sZ2a').textContent = `${r(ftp*0.68)}–${r(ftp*0.75)} W`;
+    document.getElementById('sZ2b').textContent = `${r(ftp*0.60)}–${r(ftp*0.72)} W`;
+  }
+
+  // ---- 2. Calculadora W/kg ----
+  const ftpIn = document.getElementById('ftp');
+  const pesoIn = document.getElementById('peso');
+  const OBJ = 3.0;
+
+  // Recordar valores en el móvil
+  if (localStorage.getItem('ftp')) ftpIn.value = localStorage.getItem('ftp');
+  if (localStorage.getItem('peso')) pesoIn.value = localStorage.getItem('peso');
+
+  function calc() {
+    const ftp = parseFloat(ftpIn.value);
+    const peso = parseFloat(String(pesoIn.value).replace(',', '.'));
+    localStorage.setItem('ftp', ftpIn.value);
+    localStorage.setItem('peso', pesoIn.value);
+
+    if (ftp > 0) renderZonas(r(ftp));
+
+    const wkgEl = document.getElementById('wkg');
+    const msg = document.getElementById('msg');
+    const bar = document.getElementById('barFill');
+    if (!(ftp > 0) || !(peso > 0)) {
+      wkgEl.textContent = '–'; bar.style.width = '0';
+      msg.textContent = 'Introduce tu FTP y tu peso para calcular.';
+      msg.className = 'msg';
+      return;
+    }
+    const wkg = ftp / peso;
+    wkgEl.textContent = wkg.toFixed(2).replace('.', ',');
+    bar.style.width = Math.min(100, wkg / OBJ * 100) + '%';
+    const fmt = (x, d = 1) => x.toFixed(d).replace('.', ',');
+
+    if (wkg >= OBJ) {
+      msg.className = 'msg ok';
+      msg.innerHTML = `¡Objetivo de 3,0 W/kg conseguido! Te sobran ${fmt(wkg - OBJ, 2)} W/kg.`;
+    } else {
+      const faltaW = OBJ * peso - ftp;      // vatios extra con el mismo peso
+      const pesoObj = ftp / OBJ;            // peso necesario con el mismo FTP
+      msg.className = 'msg';
+      msg.innerHTML = `Te faltan <b>${fmt(OBJ - wkg, 2)} W/kg</b> para 3,0.<br>
+        Eso es <b>+${r(faltaW)} W</b> de FTP (llegar a ${r(OBJ*peso)} W) con tu peso actual,<br>
+        o bajar <b>${fmt(peso - pesoObj)} kg</b> (hasta ${fmt(pesoObj)} kg) con tu FTP actual.`;
+    }
+  }
+  ftpIn.addEventListener('input', calc);
+  pesoIn.addEventListener('input', calc);
+  calc();
+</script>
+</body>
+</html>
