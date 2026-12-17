@@ -98,6 +98,11 @@
     .stat span { font-size: 0.75rem; color: var(--muted); }
     #perfil { width: 100%; height: 60px; margin-top: 10px; display: block; }
     .plan-item .nota { font-size: 0.78rem; color: var(--muted); max-width: 90px; text-align: right; }
+    .fases { display: flex; gap: 4px; margin-top: 12px; }
+    .fase { flex: 1; text-align: center; font-size: 0.7rem; color: var(--muted); }
+    .fase .seg { height: 8px; border-radius: 999px; background: var(--card2); border: 1px solid var(--line); margin-bottom: 4px; overflow: hidden; }
+    .fase .seg > div { height: 100%; background: var(--accent); }
+    .fase.actual { color: var(--text); font-weight: 700; }
     @media (max-width: 420px) {
       .big { font-size: 3.4rem; }
       th, td { padding: 9px 5px; }
@@ -121,6 +126,15 @@
       <span class="chip"><b id="weeks">–</b> semanas</span>
       <span class="chip">Hoy: <b id="today">–</b></span>
     </div>
+  </section>
+
+  <!-- 1a. Fase -->
+  <section>
+    <h2>Fase de entrenamiento <span class="tag" id="faseSemana">–</span></h2>
+    <div style="font-size:1.4rem;font-weight:800;color:var(--accent)" id="faseNombre">–</div>
+    <div class="msg" id="faseFechas"></div>
+    <p class="msg" id="faseTexto" style="margin:8px 0 0;color:var(--text)"></p>
+    <div class="fases" id="fasesBar"></div>
   </section>
 
   <!-- 1b. Plan de la semana -->
@@ -200,6 +214,38 @@
   }
   updateCountdown();
   setInterval(updateCountdown, 60000);
+
+  // ---- 1a. Fase ----
+  const FASES = [
+    { n: 'Base', ini: '2026-12-01', fin: '2027-01-24', t: 'Construir fondo: mucho Z2, salida larga del finde creciendo poco a poco, fuerza para piernas y core. Poca intensidad.' },
+    { n: 'Construcción', ini: '2027-01-25', fin: '2027-03-21', t: 'Subir el FTP: series de umbral y sweet spot el miércoles, salida larga con puertos el finde. Cada 4.ª semana, semana de descarga.' },
+    { n: 'Específico', ini: '2027-03-22', fin: '2027-04-25', t: 'Parecerse a la Cantabrona: salidas largas de 5–6 h con mucho desnivel, subidas largas a ritmo de carrera y practicar comida y bebida.' },
+    { n: 'Puesta a punto', c: 'Afinar', ini: '2027-04-26', fin: '2027-05-08', t: 'Bajar volumen y mantener algo de intensidad para llegar fresco. Dormir bien y comer bien.' },
+  ];
+  function renderFase() {
+    const hoy = new Date(); hoy.setHours(0,0,0,0);
+    const D = x => new Date(x + 'T00:00:00');
+    const f = (x) => D(x).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
+    let actual = FASES.findIndex(x => hoy >= D(x.ini) && hoy <= D(x.fin));
+    const nombre = document.getElementById('faseNombre');
+    if (actual === -1) {
+      if (hoy > D(FASES[FASES.length - 1].fin)) { nombre.textContent = 'Recuperación'; document.getElementById('faseTexto').textContent = '¡Cantabrona hecha! Toca descansar.'; }
+    } else {
+      const x = FASES[actual];
+      const semTot = Math.ceil((D(x.fin) - D(x.ini) + 86400000) / 604800000);
+      const sem = Math.min(semTot, Math.floor((hoy - D(x.ini)) / 604800000) + 1);
+      nombre.textContent = x.n;
+      document.getElementById('faseSemana').textContent = `semana ${sem} de ${semTot}`;
+      document.getElementById('faseFechas').textContent = `Del ${f(x.ini)} al ${f(x.fin)}`;
+      document.getElementById('faseTexto').textContent = x.t;
+    }
+    document.getElementById('fasesBar').innerHTML = FASES.map((x, i) => {
+      const a = D(x.ini), b = D(x.fin);
+      const pct = hoy >= b ? 100 : hoy < a ? 0 : Math.round((hoy - a) / (b - a) * 100);
+      return `<div class="fase${i === actual ? ' actual' : ''}" style="flex:${Math.round((b - a) / 86400000)}"><div class="seg"><div style="width:${pct}%"></div></div>${x.c || x.n}</div>`;
+    }).join('');
+  }
+  renderFase();
 
   // ---- 1b. Plan de la semana ----
   const ICON = { bici: '🚴', correr: '🏃', pesas: '🏋️', descanso: '😴' };
