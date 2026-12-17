@@ -103,6 +103,15 @@
     .fase .seg { height: 8px; border-radius: 999px; background: var(--card2); border: 1px solid var(--line); margin-bottom: 4px; overflow: hidden; }
     .fase .seg > div { height: 100%; background: var(--accent); }
     .fase.actual { color: var(--text); font-weight: 700; }
+    textarea { width: 100%; min-height: 120px; font: inherit; font-size: 1rem; padding: 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--card2); color: var(--text); resize: vertical; }
+    textarea:focus { outline: 2px solid var(--accent); border-color: transparent; }
+    .row { display: flex; gap: 8px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
+    .btn { border: none; border-radius: 10px; padding: 12px 14px; font-size: 0.95rem; font-weight: 700; background: var(--accent); color: #111; cursor: pointer; }
+    .nota-in { width: 90px; font-size: 1rem; padding: 10px; }
+    .hist { margin-top: 12px; }
+    .hist div { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 0.9rem; }
+    .hist div:last-child { border-bottom: none; }
+    .nota-ok { color: var(--ok); font-weight: 700; } .nota-mal { color: #ff5c5c; font-weight: 700; }
     @media (max-width: 420px) {
       .big { font-size: 3.4rem; }
       th, td { padding: 9px 5px; }
@@ -175,14 +184,19 @@
     </div>
   </section>
 
-  <!-- 3. Zonas de potencia -->
+
+  <!-- 3. Nutrición -->
   <section>
-    <h2>Zonas de potencia <span class="tag">FTP <span id="ftpZonas">283</span> W</span></h2>
-    <table>
-      <thead><tr><th>Zona</th><th>% FTP</th><th>Vatios</th></tr></thead>
-      <tbody id="zonas"></tbody>
-    </table>
-    <p class="note">Modelo de 7 zonas de Coggan. Calculadas con FTP 283 W; si cambias el FTP en la calculadora, se recalculan.</p>
+    <h2>Nutrición <span class="tag" id="nutFecha">–</span></h2>
+    <label for="nutTxt">Escribe lo que has comido hoy (desayuno, comida, cena, picoteo, bebida…)</label>
+    <textarea id="nutTxt" placeholder="Desayuno: café con leche y 2 tostadas con aceite y tomate…"></textarea>
+    <div class="row">
+      <button class="btn" id="nutBtn">Puntuar con Claude</button>
+      <label for="nutNota" style="margin:0">Nota:</label>
+      <input id="nutNota" class="nota-in" type="number" inputmode="decimal" min="0" max="10" step="0.5" placeholder="0–10">
+    </div>
+    <p class="note">Al pulsar se abre Claude con lo que has escrito, el entreno de hoy y el de mañana (el texto también queda copiado). Te da una nota del 0 al 10 y, si es menos de 6, qué comer mañana para corregirlo. Apunta aquí la nota para ver tu semana.</p>
+    <div class="hist" id="nutHist"></div>
   </section>
 
   <footer>¡A por la Cantabrona! 💪</footer>
@@ -337,30 +351,7 @@
   }
   cargarUltimo();
 
-  // ---- 3. Zonas ----
-  const ZONAS = [
-    { n: 'Z1 Recuperación',      min: 0,    max: 0.55, c: '#8a93a6' },
-    { n: 'Z2 Resistencia',       min: 0.56, max: 0.75, c: '#4cd08a' },
-    { n: 'Z3 Tempo',             min: 0.76, max: 0.90, c: '#56b4f5' },
-    { n: 'Z4 Umbral',            min: 0.91, max: 1.05, c: '#f2c94c' },
-    { n: 'Z5 VO2máx',            min: 1.06, max: 1.20, c: '#ff8a3d' },
-    { n: 'Z6 Anaeróbico',        min: 1.21, max: 1.50, c: '#ff5c5c' },
-    { n: 'Z7 Neuromuscular',     min: 1.51, max: null, c: '#c77dff' },
-  ];
   const r = x => Math.round(x);
-
-  function renderZonas(ftp) {
-    document.getElementById('ftpZonas').textContent = ftp;
-    document.getElementById('zonas').innerHTML = ZONAS.map(z => {
-      const pct = z.max === null ? `> ${r(z.min*100) - 1}%`
-                : z.min === 0   ? `< ${r(z.max*100)}%`
-                : `${r(z.min*100)}–${r(z.max*100)}%`;
-      const w = z.max === null ? `> ${r(ftp*1.5)} W`
-              : z.min === 0   ? `< ${r(ftp*z.max)} W`
-              : `${r(ftp*z.min)}–${r(ftp*z.max)} W`;
-      return `<tr><td><span class="dot" style="background:${z.c}"></span>${z.n}</td><td class="num">${pct}</td><td class="num"><b>${w}</b></td></tr>`;
-    }).join('');
-  }
 
   // ---- 2. Calculadora W/kg ----
   const ftpIn = document.getElementById('ftp');
@@ -377,7 +368,6 @@
     localStorage.setItem('ftp', ftpIn.value);
     localStorage.setItem('peso', pesoIn.value);
 
-    if (ftp > 0) renderZonas(r(ftp));
 
     const wkgEl = document.getElementById('wkg');
     const msg = document.getElementById('msg');
@@ -408,6 +398,48 @@
   ftpIn.addEventListener('input', calc);
   pesoIn.addEventListener('input', calc);
   calc();
+
+  // ---- 3. Nutrición ----
+  (function () {
+    const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    const hoy = new Date(); const HOY = iso(hoy);
+    const man = new Date(hoy); man.setDate(man.getDate() + 1); const MAN = iso(man);
+    const txt = document.getElementById('nutTxt'), nota = document.getElementById('nutNota');
+    document.getElementById('nutFecha').textContent = hoy.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'short' });
+    txt.value = localStorage.getItem('nut-' + HOY) || '';
+    nota.value = localStorage.getItem('nutnota-' + HOY) || '';
+    txt.addEventListener('input', () => localStorage.setItem('nut-' + HOY, txt.value));
+    nota.addEventListener('input', () => { localStorage.setItem('nutnota-' + HOY, nota.value); hist(); });
+    function hist() {
+      const rows = [];
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(hoy); d.setDate(d.getDate() - i);
+        const n = localStorage.getItem('nutnota-' + iso(d));
+        if (n !== null && n !== '') rows.push(`<div><span>${d.toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' })}</span><span class="${parseFloat(n) < 6 ? 'nota-mal' : 'nota-ok'}">${esc(n)} / 10</span></div>`);
+      }
+      document.getElementById('nutHist').innerHTML = rows.join('');
+    }
+    hist();
+    async function entreno(fecha) {
+      try {
+        const p = await (await fetch('plan.json?t=' + Date.now(), { cache: 'no-store' })).json();
+        const e = p.entrenos.find(x => x.fecha === fecha);
+        return e ? `${e.nombre} (${e.detalle})` : 'no lo sé';
+      } catch (err) { return 'no lo sé'; }
+    }
+    document.getElementById('nutBtn').addEventListener('click', async () => {
+      if (!txt.value.trim()) { alert('Escribe primero lo que has comido hoy.'); return; }
+      const peso = localStorage.getItem('peso');
+      const [eHoy, eMan] = await Promise.all([entreno(HOY), entreno(MAN)]);
+      const fase = document.getElementById('faseNombre').textContent;
+      const q = `Soy ciclista y preparo La Cantabrona (8 de mayo de 2027, 170 km y 3.080 m de desnivel). Fase actual: ${fase}.` +
+        (peso ? ` Peso ${peso} kg.` : '') + `\nEntreno de hoy: ${eHoy}.\nEntreno de mañana: ${eMan}.\n\nHoy he comido:\n${txt.value.trim()}\n\n` +
+        'Ponle una nota del 0 al 10 a lo que he comido hoy, teniendo en cuenta mis entrenos y mi objetivo. Dime en 2-3 frases lo bueno y lo que falla. ' +
+        'Si la nota es menor de 6, dime exactamente qué comer mañana (desayuno, comida, merienda, cena y lo que tome en el entreno) para corregirlo. Respuesta corta y en español.';
+      if (navigator.clipboard) navigator.clipboard.writeText(q).catch(() => {});
+      window.open('https://claude.ai/new?q=' + encodeURIComponent(q), '_blank');
+    });
+  })();
 
   // ---- App instalable (funciona sin conexión) ----
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
