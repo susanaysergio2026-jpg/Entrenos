@@ -1,27 +1,49 @@
 {
-  "semana": "14–20 dic 2026",
-  "actualizado": "2026-12-17",
-  "comentario": "Fase de base, semana 13 de 15: el fondo ya está hecho (3 meses constantes y salidas de 100 km). Hasta el 3 de enero, Z2, fuerza y llegar descansado; el 4 de enero empieza la construcción.",
+  "semana": "21–27 dic 2026",
+  "actualizado": "2026-12-20",
+  "comentario": "Fase de base, semana 14 de 15. Esta semana solo hubo test de FTP y un rodaje (el sábado no hubo bici), así que vas fresco: semana tranquila de Navidad con Z2, fuerza y una salida larga el domingo, sin recuperar lo perdido de golpe. El 4 de enero empieza la construcción.",
   "entrenos": [
     {
-      "fecha": "2026-12-18",
+      "fecha": "2026-12-21",
+      "deporte": "pesas",
+      "nombre": "Fuerza piernas y core 40 min",
+      "detalle": "Calentamiento 8 min (movilidad de cadera + 2 x 10 sentadillas sin peso). Sentadilla goblet 3 x 10 · Peso muerto rumano con mancuernas 3 x 10 · Zancada atrás 3 x 8 por pierna · Subida a banco o step 3 x 10 por pierna · Puente de glúteo a una pierna 3 x 12 por pierna · Plancha frontal 3 x 40 s · Plancha lateral 3 x 30 s por lado · Bird dog 3 x 10 por lado. Descanso 60–90 s entre series. Peso que deje 2–3 repeticiones en reserva: sin llegar al fallo."
+    },
+    {
+      "fecha": "2026-12-22",
       "deporte": "correr",
-      "nombre": "Rodaje suave 45 min",
-      "detalle": "10 min muy suave (115–135 ppm) · 30 min cómodo con el pulso por debajo de 145 · 5 min soltando. Si el pulso sube, baja el ritmo o camina un poco.",
-      "enCoros": true
+      "nombre": "Rodaje suave 40 min",
+      "detalle": "Rodaje de 40 min en total: 10 min muy suave con pulso 115–135 ppm · 25 min cómodo con el pulso por debajo de 145 ppm (Z2) · 5 min soltando por debajo de 130 ppm. Si el pulso pasa de 145, baja el ritmo o camina 1 min hasta que baje. El viernes fuiste a 154 de media: hoy lo importante es no pasar de 145."
     },
     {
-      "fecha": "2026-12-19",
+      "fecha": "2026-12-23",
       "deporte": "bici",
-      "nombre": "Series estática 4 x 6 min",
-      "detalle": "Calentar bien · 4 series de 6 min fuertes con recuperación suave entre medias · enfriar",
-      "enCoros": true
+      "nombre": "Z2 con tempo 1h45",
+      "detalle": "Duración total 1h45 con FTP 283 W. Calentamiento 15 min subiendo de 150 a 190 W · 3 series de 10 min en tempo a 220–240 W (78–85 % FTP) con 5 min suaves a 170–190 W entre series · 40 min en Z2 a 185–205 W (65–72 % FTP) · 10 min de vuelta a la calma por debajo de 160 W. Cadencia 85–95 rpm. Bebe un bidón y come algo a mitad."
     },
     {
-      "fecha": "2026-12-20",
+      "fecha": "2026-12-24",
       "deporte": "descanso",
       "nombre": "Descanso",
-      "detalle": "Recuperación total o paseo muy suave"
+      "detalle": "Descanso total. Como mucho un paseo tranquilo."
+    },
+    {
+      "fecha": "2026-12-25",
+      "deporte": "correr",
+      "nombre": "Rodaje suave Navidad 35 min",
+      "detalle": "Rodaje de 35 min en total: 10 min muy suave con pulso 115–135 ppm · 20 min cómodo con el pulso por debajo de 145 ppm (Z2) · 5 min soltando. Terreno llano. Si no apetece correr, cámbialo por 20 min de core (planchas, puente de glúteo, bird dog) y estiramientos."
+    },
+    {
+      "fecha": "2026-12-26",
+      "deporte": "descanso",
+      "nombre": "Descanso",
+      "detalle": "Descanso para llegar fresco a la salida larga del domingo. Cena de carbohidratos (pasta, arroz, patata)."
+    },
+    {
+      "fecha": "2026-12-27",
+      "deporte": "bici",
+      "nombre": "Salida larga Z2 3h30",
+      "detalle": "Salida larga de 3h30 (unos 90–100 km) con FTP 283 W. 20 min de calentamiento suave a 150–180 W · 3 h en Z2 a 180–205 W (64–72 % FTP), pulso por debajo de 145 ppm · 10 min soltando por debajo de 160 W. Ruta con alguna subida: súbelas sentado sin pasar de 240 W (85 % FTP). Practica comer: 60 g de carbohidratos por hora (barrita o gel cada 30–40 min) y un bidón por hora."
     }
   ]
 }
